@@ -28,6 +28,8 @@ public class SearchFragment extends Fragment {
     private RecipeAdapter recipeAdapter;
     private final List<Recipe> fullRecipeList = new ArrayList<>();
 
+    public SearchFragment() {}
+
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -42,20 +44,25 @@ public class SearchFragment extends Fragment {
         recyclerView = view.findViewById(R.id.searchRecycler);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        setupRecipeData();
-        recipeAdapter = new RecipeAdapter(requireContext(), fullRecipeList);
+        recipeAdapter = new RecipeAdapter(requireContext(), new ArrayList<Recipe>(), false); // or true
+
         recyclerView.setAdapter(recipeAdapter);
+
+        loadLocalRecipes();
+        recipeAdapter.updateList(fullRecipeList);
 
         searchInput.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 filterRecipes(s.toString());
             }
+
             @Override public void afterTextChanged(Editable s) {}
         });
     }
 
-    private void setupRecipeData() {
+    private void loadLocalRecipes() {
         fullRecipeList.clear();
         fullRecipeList.addAll(RecipeAdapter.getIndianRecipes(requireContext()));
         fullRecipeList.addAll(RecipeAdapter.getItalianRecipes(requireContext()));

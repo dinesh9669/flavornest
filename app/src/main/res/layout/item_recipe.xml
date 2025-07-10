@@ -62,5 +62,15 @@
                 android:layout_marginTop="6dp" />
 
         </LinearLayout>
+
+        <!-- Save Button (Bookmark Icon) -->
+        <ImageButton
+            android:id="@+id/save_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_bookmark_outline"
+            android:contentDescription="Save Recipe"
+            android:tint="#715C43" />
     </LinearLayout>
 </androidx.cardview.widget.CardView>

@@ -15,7 +15,9 @@ import com.bumptech.glide.Glide;
 import com.example.flavornest.R;
 import com.example.flavornest.RecipeDetailActivity;
 import com.example.flavornest.models.Recipe;
+import com.example.flavornest.utils.SavedRecipeManager;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -23,10 +25,12 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
 
     private final Context context;
     private List<Recipe> recipeList;
+    private final boolean isFromSavedSection;
 
-    public RecipeAdapter(Context context, List<Recipe> recipeList) {
+    public RecipeAdapter(Context context, List<Recipe> recipeList, boolean isFromSavedSection) {
         this.context = context;
         this.recipeList = recipeList;
+        this.isFromSavedSection = isFromSavedSection;
     }
 
     public void updateList(List<Recipe> newList) {
@@ -59,9 +63,35 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
             holder.image.setImageResource(R.drawable.baseline_restaurant_24);
         }
 
+        // If from saved section, just show filled icon and disable saving
+        if (isFromSavedSection) {
+            holder.saveIcon.setImageResource(R.drawable.ic_bookmark_filled);
+            holder.saveIcon.setEnabled(false); // Disable interaction
+        } else {
+            // Show current state
+            if (SavedRecipeManager.isRecipeSaved(context, recipe.getName())) {
+                holder.saveIcon.setImageResource(R.drawable.ic_bookmark_filled);
+            } else {
+                holder.saveIcon.setImageResource(R.drawable.ic_bookmark_outline);
+            }
+
+            holder.saveIcon.setOnClickListener(v -> {
+                if (SavedRecipeManager.isRecipeSaved(context, recipe.getName())) {
+                    SavedRecipeManager.unsaveRecipe(context, recipe.getName());
+                    holder.saveIcon.setImageResource(R.drawable.ic_bookmark_outline);
+                    Toast.makeText(context, "Removed from saved", Toast.LENGTH_SHORT).show();
+                } else {
+                    SavedRecipeManager.saveRecipe(context, recipe.getName());
+                    holder.saveIcon.setImageResource(R.drawable.ic_bookmark_filled);
+                    Toast.makeText(context, "Saved", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        // Open detail activity
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, RecipeDetailActivity.class);
-            intent.putExtra("recipe", recipe); // Must be Serializable or Parcelable
+            intent.putExtra("recipe", recipe);
             context.startActivity(intent);
         });
     }
@@ -71,6 +101,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
         return recipeList.size();
     }
 
+    // Static category methods
     public static List<Recipe> getIndianRecipes(Context context) {
         return Arrays.asList(
                 new Recipe("Butter Chicken", "Creamy spiced chicken", "45 min", getUri(context, R.drawable.butter_chicken)),
@@ -116,21 +147,19 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
                 new Recipe("Cheeseburger", "Grilled beef patty with cheese", "20 min", getUri(context, R.drawable.burger)),
                 new Recipe("Hot Dog", "Grilled sausage in bun", "10 min", getUri(context, R.drawable.hotdog)),
                 new Recipe("Mac & Cheese", "Classic creamy pasta", "25 min", getUri(context, R.drawable.mac_cheese)),
-                new Recipe("BBQ Dish", "Smoky BBQ grilled meal", "45 min", getUri(context, R.drawable.bbq_ribs))
-                ,
+                new Recipe("BBQ Dish", "Smoky BBQ grilled meal", "45 min", getUri(context, R.drawable.bbq_ribs)),
                 new Recipe("Caesar Salad", "Crisp romaine with dressing", "15 min", getUri(context, R.drawable.caesar_salad))
         );
     }
-
 
     private static Uri getUri(Context context, int resId) {
         return Uri.parse("android.resource://" + context.getPackageName() + "/" + resId);
     }
 
-    // ✅ ViewHolder remains here
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView name, desc, time;
         ImageView image;
+        ImageButton saveIcon;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -138,7 +167,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.ViewHolder
             desc = itemView.findViewById(R.id.recipe_description);
             time = itemView.findViewById(R.id.recipe_time);
             image = itemView.findViewById(R.id.recipe_image);
+            saveIcon = itemView.findViewById(R.id.save_button);
         }
-
     }
 }

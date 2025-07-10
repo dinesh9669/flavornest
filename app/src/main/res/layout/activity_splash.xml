@@ -1,26 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:background="@drawable/img_1"
+    android:id="@+id/splashContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/img1"
     android:gravity="center">
 
+    <!-- Logo with animation -->
     <ImageView
         android:id="@+id/logo"
-        android:layout_width="200dp"
-        android:layout_height="200dp"
+        android:layout_width="180dp"
+        android:layout_height="180dp"
         android:layout_centerInParent="true"
         android:src="@drawable/icon"
-        android:contentDescription="App Logo" />
+        android:contentDescription="App Logo"
+        android:scaleType="centerInside" />
 
+    <!-- Typing text effect -->
     <TextView
+        android:id="@+id/animatedText"
         android:layout_below="@id/logo"
         android:layout_centerHorizontal="true"
-        android:layout_marginTop="16dp"
-        android:text="Flavor Nest"
-        android:textSize="20sp"
-        android:textStyle="italic"
-        android:textColor="#DCD3BF"
+        android:layout_marginTop="24dp"
+        android:text="Flavor nest"
+        android:textSize="28sp"
+        android:textColor="#554F41"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-condensed"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"/>
+        android:layout_height="wrap_content" />
 </RelativeLayout>

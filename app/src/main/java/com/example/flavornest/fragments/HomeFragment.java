@@ -42,7 +42,6 @@ public class HomeFragment extends Fragment {
             if (bannerImage != null) {
                 bannerImage.setImageResource(bannerImages[currentBannerIndex]);
                 bannerHandler.postDelayed(this, 3000);
-
             }
         }
     };
@@ -77,13 +76,13 @@ public class HomeFragment extends Fragment {
         // Handle category click
         CategoryAdapter.OnCategoryClickListener listener = categoryName -> {
             List<Recipe> recipes = getRecipesByCuisine(categoryName);
-            featuredRecyclerView.setAdapter(new RecipeAdapter(requireContext(), recipes));
+            featuredRecyclerView.setAdapter(new RecipeAdapter(requireContext(), recipes, false));
         };
 
         categoryRecyclerView.setAdapter(new CategoryAdapter(requireContext(), categories, listener));
 
         // Load Indian recipes by default
-        featuredRecyclerView.setAdapter(new RecipeAdapter(requireContext(), RecipeAdapter.getIndianRecipes(requireContext())));
+        featuredRecyclerView.setAdapter(new RecipeAdapter(requireContext(), RecipeAdapter.getIndianRecipes(requireContext()), false));
     }
 
     private List<Recipe> getRecipesByCuisine(String category) {

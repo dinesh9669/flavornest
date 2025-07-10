@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "327040248281",
+    "project_id": "flavornest-8f631",
+    "storage_bucket": "flavornest-8f631.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:327040248281:android:9a3cdb3f7f3c928a1a51c8",
+        "android_client_info": {
+          "package_name": "com.example.flavornest"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "327040248281-1e3bu1r4gv17sd8feig2n9metbsid37m.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.flavornest",
+            "certificate_hash": "3b499a58c16acc893a3425846bfeb71c756fa367"
+          }
+        },
+        {
+          "client_id": "327040248281-rrqket4c6mon7alf8gnou2bv17gdfm7d.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNaOM056bibsoEBO3bUk719_StWupMPvA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "327040248281-rrqket4c6mon7alf8gnou2bv17gdfm7d.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -31,24 +31,28 @@ public class LoginActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // ✅ Check if user already logged in
         mAuth = FirebaseAuth.getInstance();
+
+        // If already logged in, go directly to main
         if (mAuth.getCurrentUser() != null) {
-            startActivity(new Intent(LoginActivity.this, MainActivity.class));
-            finish();
+            navigateToMain();
             return;
         }
 
         setContentView(R.layout.activity_login);
 
-        // 🔐 Configure Google Sign-In
+        // Google Sign-In config
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestIdToken(getString(R.string.default_web_client_id)) // Ensure this is set correctly
+                .requestIdToken(getString(R.string.default_web_client_id))
                 .requestEmail()
                 .build();
+
         mGoogleSignInClient = GoogleSignIn.getClient(this, gso);
 
-        // 🔗 Initialize Views
+        // Clear previous Google login session (important for showing account picker)
+        mGoogleSignInClient.signOut();
+
+        // View bindings
         emailField = findViewById(R.id.emailEditText);
         passwordField = findViewById(R.id.passwordEditText);
         loginButton = findViewById(R.id.loginButton);
@@ -57,17 +61,12 @@ public class LoginActivity extends AppCompatActivity {
         forgotPassword = findViewById(R.id.forgotPasswordText);
         googleSignInButton = findViewById(R.id.googleSignInButton);
 
-        // 🔐 Email/Password login
         loginButton.setOnClickListener(v -> loginUser());
-
-        // 🟢 Google Sign-In
         googleSignInButton.setOnClickListener(v -> signInWithGoogle());
 
-        // ➕ Register link
         registerRedirect.setOnClickListener(v ->
                 startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
 
-        // 🔁 Forgot Password
         forgotPassword.setOnClickListener(v ->
                 startActivity(new Intent(LoginActivity.this, ResetPasswordActivity.class)));
     }
@@ -87,14 +86,16 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         progressBar.setVisibility(View.VISIBLE);
+        loginButton.setEnabled(false);
 
         mAuth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
                     progressBar.setVisibility(View.GONE);
+                    loginButton.setEnabled(true);
+
                     if (task.isSuccessful()) {
                         Toast.makeText(LoginActivity.this, "Welcome back!", Toast.LENGTH_SHORT).show();
-                        startActivity(new Intent(LoginActivity.this, MainActivity.class));
-                        finish();
+                        navigateToMain();
                     } else {
                         Toast.makeText(LoginActivity.this,
                                 "Authentication failed: " + task.getException().getMessage(),
@@ -104,13 +105,12 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void signInWithGoogle() {
+        // Sign out from any previous session to always show account chooser
         mGoogleSignInClient.signOut().addOnCompleteListener(this, task -> {
-            // After signing out, show the account picker
             Intent signInIntent = mGoogleSignInClient.getSignInIntent();
             startActivityForResult(signInIntent, RC_SIGN_IN);
         });
     }
-
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
@@ -120,25 +120,39 @@ public class LoginActivity extends AppCompatActivity {
             Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
             try {
                 GoogleSignInAccount account = task.getResult(ApiException.class);
-                firebaseAuthWithGoogle(account.getIdToken());
+                if (account != null) {
+                    firebaseAuthWithGoogle(account.getIdToken());
+                }
             } catch (ApiException e) {
-                Toast.makeText(this, "Google sign in failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Google sign-in failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
             }
         }
     }
 
     private void firebaseAuthWithGoogle(String idToken) {
         AuthCredential credential = GoogleAuthProvider.getCredential(idToken, null);
+
+        progressBar.setVisibility(View.VISIBLE);
+        googleSignInButton.setEnabled(false);
+
         mAuth.signInWithCredential(credential)
                 .addOnCompleteListener(this, task -> {
+                    progressBar.setVisibility(View.GONE);
+                    googleSignInButton.setEnabled(true);
+
                     if (task.isSuccessful()) {
-                        FirebaseUser user = mAuth.getCurrentUser();
-                        Toast.makeText(LoginActivity.this, "Login successful", Toast.LENGTH_SHORT).show();
-                        startActivity(new Intent(LoginActivity.this, MainActivity.class));
-                        finish();
+                        Toast.makeText(LoginActivity.this, "Google Sign-In successful", Toast.LENGTH_SHORT).show();
+                        navigateToMain();
                     } else {
-                        Toast.makeText(LoginActivity.this, "Authentication Failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(LoginActivity.this, "Google Auth failed: " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
                     }
                 });
+    }
+
+    private void navigateToMain() {
+        Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 }
